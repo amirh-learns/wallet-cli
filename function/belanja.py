@@ -22,11 +22,9 @@ def belanja(data_belanja: List[ItemBelanja]):
     tampilkan_daftar_barang(data_belanja)
 
     daftar_belanja: list[ItemBelanja] = []
-
-    selesai = False
+    count = 1
 
     while True:
-        count = 1
 
         print(f"Saldo Kamu: {rupiah(saldo)}")
 
@@ -38,6 +36,7 @@ def belanja(data_belanja: List[ItemBelanja]):
 
         if pilihan_belanja.isdigit():
             indeks = int(pilihan_belanja) - 1
+            tampilkan_daftar_barang(data_belanja)
 
             if 0 <= indeks <= len(data_belanja):
 
@@ -53,19 +52,20 @@ def belanja(data_belanja: List[ItemBelanja]):
                 print(f"\nTotal harga: {rupiah(total)}")
 
                 print("\n===========================")
+
         else:
             if pilihan_belanja.lower() == "e":
-                selesai = True
+                if saldo >= total:
+                    data["saldo"] = saldo - total
 
-                data["saldo"] = saldo - total
+                    simpan_data_wallet(data)
 
-                simpan_data_wallet(data)
-
-                print("Transaksi berhasil.")
-                print(f"Pembayaran berhasil!(- {rupiah(total)})\nSisa saldo: {rupiah(dapatkan_saldo())}")
-
-                break
-
+                    print("Transaksi berhasil.")
+                    print(f"Pembayaran berhasil!(- {rupiah(total)})\nSisa saldo: {rupiah(dapatkan_saldo())}")
+                    break
+                else:
+                    print(f"Saldo kamu tidak mencukupi untuk belanja (Kurang {rupiah(total - saldo)})\n")
+                    daftar_belanja.pop()
     # print("========================================")
     # print("List belanja: ")
 
