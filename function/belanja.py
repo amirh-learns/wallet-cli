@@ -6,40 +6,93 @@ from getter.data import baca_data_wallet, dapatkan_saldo, simpan_data_wallet
 from model.item_belanja import ItemBelanja
 from utils.formatter.rupiah import rupiah
 
+def tampilkan_daftar_barang(data_belanja: list[ItemBelanja]):
+    print("====== DAFTAR BARANG ======\n")
+
+    for i, item in enumerate(data_belanja, start=1):
+        print(f"[{i}]. {item.nama} {rupiah(item.harga)}" )
+
+    print("\n===========================")
+
 def belanja(data_belanja: List[ItemBelanja]):
     data = baca_data_wallet()
     saldo = data["saldo"]
     total = 0
 
-    print("========================================")
-    print("List belanja: ")
+    tampilkan_daftar_barang(data_belanja)
 
-    for item in data_belanja:
-        subtotal = item.harga * item.kuantitas
+    daftar_belanja: list[ItemBelanja] = []
 
-        total += subtotal
+    selesai = False
 
-        print(f"\t- {item.nama} ({rupiah(item.harga)}) * {item.kuantitas} = {rupiah(subtotal)}")
+    while True:
+        count = 1
 
-    print(f"\nTotal belanja: {rupiah(total)}")
-    print("========================================\n")
+        print(f"Saldo Kamu: {rupiah(saldo)}")
 
-    print(f"Saldo: {rupiah(saldo)}")
-    konfirmasi = input("Konfirmasi pembayaran? (y/n) > ")
-    pilihan = str(konfirmasi).lower()
+        print(f"Barang {count} yang ingin dibeli (1–{len(data_belanja)})\n")
 
-    if ("y" in pilihan[0] and pilihan != None ):
-        print("Memproses...")
-        sleep(0.5)
+        print("Tekan 'E' untuk konfirmasi / keluar.\n")
 
-        if (saldo >= total):
-            data["saldo"] = saldo - total
+        pilihan_belanja = input("> ")
 
-            simpan_data_wallet(data)
+        if pilihan_belanja.isdigit():
+            indeks = int(pilihan_belanja) - 1
 
-            print(f"Pembayaran berhasil!(- {rupiah(total)})\nSisa saldo: {rupiah(dapatkan_saldo())}")
-            return
-        elif (saldo < total):
-            print(f"Pembayaran gagal, saldo tidak cukup (Kurang {rupiah(total - saldo)})")
+            if 0 <= indeks <= len(data_belanja):
 
-    print("Transaksi dibatalkan.")
+                count += 1
+                daftar_belanja.append(data_belanja[int(pilihan_belanja)])
+
+                print("====== Barang dibeli ======\n")
+
+                for i, barang in enumerate(daftar_belanja, start=1):
+                    print(f"[{i}]. {barang.nama} {rupiah(barang.harga)}")
+                    total = sum(barang.harga for barang in daftar_belanja)
+
+                print(f"\nTotal harga: {rupiah(total)}")
+
+                print("\n===========================")
+        else:
+            if pilihan_belanja.lower() == "e":
+                selesai = True
+
+                data["saldo"] = saldo - total
+
+                simpan_data_wallet(data)
+
+                print("Transaksi berhasil.")
+                print(f"Pembayaran berhasil!(- {rupiah(total)})\nSisa saldo: {rupiah(dapatkan_saldo())}")
+
+                break
+
+    # print("========================================")
+    # print("List belanja: ")
+
+    # for item in data_belanja:
+    #     subtotal = item.harga * item.kuantitas
+
+    #     total += subtotal
+
+    #     print(f"\t- {item.nama} ({rupiah(item.harga)}) * {item.kuantitas} = {rupiah(subtotal)}")
+
+    # print(f"\nTotal belanja: {rupiah(total)}")
+    # print("========================================\n")
+
+    # print(f"Saldo: {rupiah(saldo)}")
+    # konfirmasi = input("Konfirmasi pembayaran? (y/n) > ")
+    # pilihan = str(konfirmasi).lower()
+
+    # if ("y" in pilihan[0] and pilihan != None ):
+    #     print("Memproses...")
+    #     sleep(0.5)
+
+    #     if (saldo >= total):
+    #         data["saldo"] = saldo - total
+
+    #         simpan_data_wallet(data)
+
+    #         print(f"Pembayaran berhasil!(- {rupiah(total)})\nSisa saldo: {rupiah(dapatkan_saldo())}")
+    #         return
+    #     elif (saldo < total):
+    #         print(f"Pembayaran gagal, saldo tidak cukup (Kurang {rupiah(total - saldo)})")
