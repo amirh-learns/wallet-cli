@@ -55,17 +55,20 @@ def belanja(data_belanja: List[ItemBelanja]):
 
         else:
             if pilihan_belanja.lower() == "e":
+                if not daftar_belanja:
+                    print("Kamu membatalkan belanja.\n")
+                    return
+
                 if saldo >= total:
                     data["saldo"] = saldo - total
 
                     simpan_data_wallet(data)
 
-                    print("Transaksi berhasil.")
-                    print(f"Pembayaran berhasil!(- {rupiah(total)})\nSisa saldo: {rupiah(dapatkan_saldo())}")
+                    print(f"\nPembayaran berhasil!(- {rupiah(total)})\nSisa saldo: {rupiah(dapatkan_saldo())}")
                     break
                 else:
                     print(f"Saldo kamu tidak mencukupi untuk belanja (Kurang {rupiah(total - saldo)})\n")
-                    daftar_belanja.pop()
+                    daftar_belanja = []
     # print("========================================")
     # print("List belanja: ")
 

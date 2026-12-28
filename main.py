@@ -11,7 +11,7 @@ def main():
     if not baca_data_wallet():
         return
 
-    print(f"Halo, {baca_data_wallet()["nama_orang"]}, mau ngapain nich?")
+    print(f"Halo, {baca_data_wallet()["nama_orang"]}, mau ngapain nich?\n")
     print(f"Saldo kamu: {rupiah(baca_data_wallet()["saldo"])}")
 
     daftar_menu = [
@@ -30,36 +30,47 @@ def main():
 
     fitur: list[Menu] = [
         Menu(id="topup", label="Top Up", fungsi=topup),
+        Menu(id="transfer", label="Transfer", fungsi=tampilkan_data_wallet),
         Menu(id="belanja", label="Belanja", fungsi=lambda: belanja(daftar_menu)),
-        Menu(id="data", label="Baca Data Wallet", fungsi=baca_data_wallet)
+        Menu(id="data", label="Baca Data Wallet", fungsi=tampilkan_data_wallet),
     ]
 
-    print("Selamat Datang. Silahkan pilih menu.")
+    while True:
+        print("\n====== MENU UTAMA ======\n")
+        for i, menu in enumerate(fitur, start=1):
 
-    for i, menu in enumerate(fitur, start=1):
+            print(f"[{i}]. {menu.label.strip()} ({menu.id})")
 
-        print(f"[{i}]. {menu.label.strip()} ({menu.id})")
+        print(f"[{len(fitur) + 1}]. Keluar Program (exit)")
+        print("\n========================")
+
+        pilihan = (input("> "))
 
 
-    pilihan = (input("> "))
+        ditemukan = False
 
-    ditemukan = False
+        if pilihan.isdigit():
+            indeks = int(pilihan) - 1
 
-    if pilihan.isdigit():
-        indeks = int(pilihan) - 1
-
-        if 0 <= indeks <= len(fitur):
-            fitur[indeks].fungsi()
-            ditemukan = True
-    else:
-        for item in fitur:
-            if item.id.lower() == pilihan:
-                item.fungsi()
-                ditemukan = True
+            if indeks == len(fitur):
+                print("Keluar dari program.")
                 break
 
-    if not ditemukan:
-        print("Menu tidak ditemukan.")
+            if 0 <= indeks <= len(fitur):
+                fitur[indeks].fungsi()
+                ditemukan = True
+        else:
+            if pilihan.lower() == "exit":
+                break
+
+            for item in fitur:
+                if item.id.lower() == pilihan:
+                    item.fungsi()
+                    ditemukan = True
+                    break
+
+        if not ditemukan:
+            print("Menu tidak ditemukan.")
 
 
 main()
