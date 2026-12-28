@@ -2,6 +2,7 @@ from function.belanja import belanja
 from function.topup import topup
 from getter.data import baca_data_wallet, tampilkan_data_wallet
 from model.item_belanja import ItemBelanja
+from model.menu import Menu
 from utils.formatter.rupiah import rupiah
 
 
@@ -12,6 +13,13 @@ def main():
 
     print(f"Halo, {baca_data_wallet()["nama_orang"]}, mau ngapain nich?")
     print(f"Saldo kamu: {rupiah(baca_data_wallet()["saldo"])}")
+
+    fitur: list[Menu] = [
+        Menu(id="topup", label="Top Up", fungsi=topup),
+        Menu(id="belanja", label="Belanja", fungsi=lambda: belanja(data)),
+        Menu(id="data", label="Baca Data Wallet", fungsi=baca_data_wallet)
+    ]
+
 
     data = [
         ItemBelanja(nama="Apel", harga=5000, kuantitas=1, kategori="buah"),
@@ -27,19 +35,32 @@ def main():
         ItemBelanja(nama="Astra", harga=9999999, kuantitas=3, kategori="mobil"),
     ]
 
-    print("- TOPUP [1]")
-    print("- Belanja [2]")
-    print("- Lihat Data [3]")
+    print("Selamat Datang. Silahkan pilih menu.")
 
-    pilihan = int(input("> "))
+    for i, menu in enumerate(fitur, start=1):
 
-    if (pilihan == 1):
-        topup()
-    elif (pilihan == 2):
-        belanja(data)
-    elif (pilihan == 3):
-        tampilkan_data_wallet()
+        print(f"[{i}]. {menu.label.strip()} ({menu.id})")
+
+
+    pilihan = (input("> "))
+
+    ditemukan = False
+
+    if pilihan.isdigit():
+        indeks = int(pilihan) - 1
+
+        if 0 <= indeks <= len(fitur):
+            fitur[indeks].fungsi()
+            ditemukan = True
     else:
-        print("Tidak ada di pilihan.")
+        for item in fitur:
+            if item.id.lower() == pilihan:
+                item.fungsi()
+                ditemukan = True
+                break
+
+    if not ditemukan:
+        print("Menu tidak ditemukan.")
+
 
 main()
