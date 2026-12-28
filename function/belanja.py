@@ -42,7 +42,7 @@ def belanja(data_belanja: List[ItemBelanja]):
             if 0 <= indeks <= len(data_belanja):
 
                 count += 1
-                daftar_belanja.append(data_belanja[int(pilihan_belanja)])
+                daftar_belanja.append(data_belanja[int(indeks)])
 
                 print("====== Barang dibeli ======\n")
 
